@@ -4,18 +4,18 @@
       <div class="product-gallery">
         <div class="thumbnail-gallery">
           <div 
-            v-for="(url, index) in FLOWER_IMAGES" 
+            v-for="(url, index) in urunResimleri" 
             :key="index"
             class="thumbnail" 
             :class="{ active: currentImageIndex === index }"
             @click="changeImage(index)"
           >
-            <img :src="url" :alt="'Pembe Lilyum ' + (index + 1)">
+            <img :src="url" :alt="urunBilgisi.adi + ' ' + (index + 1)">
           </div>
         </div>
         <div class="main-image-container">
           <a :href="currentImage" class="image-link" target="_blank" title="Büyük görüntüle">
-            <img :src="currentImage" alt="Pembe Beton Saksıda Pembe Lilyum" class="main-image">
+            <img :src="currentImage" :alt="urunBilgisi.adi" class="main-image">
           </a>
         </div>
       </div>
@@ -24,26 +24,22 @@
         <!-- BİRLEŞTİRİLMİŞ KART: Ürün Adı, Fiyat, Teslimat ve Değerlendirme -->
         <div class="price-rating-card">
           <div class="product-title-section">
-            <h1 class="product-title-light">Pembe Beton Saksıda Pembe Lilyum</h1>
+            <h1 class="product-title-light">{{ urunBilgisi.adi }}</h1>
           </div>
           <div class="price-delivery-rating-container">
             <div class="price-delivery-section">
               <div class="price-container">
-                <span class="price">859,99 TL</span>
+                <span class="price">{{ urunBilgisi.fiyat }}</span>
                 <div class="delivery-info">
-                  <i class="fas fa-shipping-fast"></i> Ücretsiz Teslimat
+                  <i class="fas fa-shipping-fast"></i> {{ urunBilgisi.teslimat }}
                 </div>
               </div>
             </div>
             <div class="rating-section">
               <div class="stars">
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
+                <i v-for="n in urunBilgisi.degerlendirme.yildiz" :key="n" class="fas fa-star"></i>
               </div>
-              <a href="#" class="rating-link" @click.prevent="handleRatingClick">1270 Değerlendirme</a>
+              <a href="#" class="rating-link" @click.prevent="handleRatingClick">{{ urunBilgisi.degerlendirme.sayi }} Değerlendirme</a>
             </div>
           </div>
         </div>
@@ -60,20 +56,20 @@
               class="location-input" 
               :value="selectedAddress" 
               readonly
-              placeholder="Göndereceğiniz mahalleyi, Okul, Hastane vb. seçin"
+              :placeholder="teslimatAyarlari.placeholder"
             >
           </div>
           
           <div class="delivery-section">
             <div class="payment-options-horizontal">
               <div class="delivery-main">
-                <i class="fas fa-bolt"></i> Yarın / Ücretsiz Teslimat
+                <i class="fas fa-bolt"></i> {{ teslimatAyarlari.hizliTeslimat }}
               </div>
               <div class="payment-option" @click.stop="handlePaymentOption('taksit')">
-                <i class="fas fa-credit-card"></i> 6 Aya Varan Taksit
+                <i class="fas fa-credit-card"></i> {{ odemeSecenekleri.taksit }}
               </div>
               <div class="payment-option" @click.stop="handlePaymentOption('guvenli')">
-                <i class="fas fa-shield-alt"></i> Güvenli Ödeme
+                <i class="fas fa-shield-alt"></i> {{ odemeSecenekleri.guvenli }}
               </div>
             </div>
           </div>
@@ -85,8 +81,8 @@
         <div class="order-favorite-section">
           <button class="order-btn" @click="addToCart" :disabled="isOrderLoading">
             <i class="fas fa-shopping-cart"></i> 
-            <span v-if="isOrderLoading">İşleniyor...</span>
-            <span v-else>Sipariş Ver</span>
+            <span v-if="isOrderLoading">{{ siparisAyarlari.yukleniyor }}</span>
+            <span v-else>{{ siparisAyarlari.buton }}</span>
           </button>
           <div class="favorite-side">
             <i :class="favoriteIconClass" @click="toggleFavorite"></i>
@@ -100,140 +96,218 @@
         <div class="visual-confirm" @click="handleVisualConfirm">
           <div class="visual-title">
             <span class="visual-icon">🟧</span>
-            Görsel Onayı!
+            {{ ozellikler.gorselOnay.baslik }}
           </div>
           <div class="visual-desc">
-            Siparişin yola çıkmadan gör! Hazırlanan siparişinizin fotoğrafını önce siz görür ve onaylarsınız.
+            {{ ozellikler.gorselOnay.aciklama }}
           </div>
         </div>
       </div>
     </div>
     
     <div class="info-text">
-      Yukarıda verilen teslimat süreleri tahmini olup mevzuattaki yasal sürelerin aşılmaması koşuluyla sapmalar yaşanabilmektedir.
+      {{ urunBilgisi.bilgiNotu }}
     </div>
   </div>
 
   <!-- Adres Seçim Modal -->
   <div class="location-modal" :class="{ active: showLocationModal }" @click="closeLocationModal">
     <div class="modal-content" @click.stop>
-      <h3 class="modal-title">Teslimat Adresini Seçin</h3>
+      <h3 class="modal-title">{{ modalAyarlari.baslik }}</h3>
       <input 
         type="text" 
         class="modal-input" 
         v-model="tempAddress"
-        placeholder="Mahalle, okul, hastane vb. girin..."
+        :placeholder="modalAyarlari.placeholder"
         @keyup.enter="confirmLocation"
       >
       <div class="modal-buttons">
-        <button class="modal-btn cancel" @click="closeLocationModal">İptal</button>
-        <button class="modal-btn confirm" @click="confirmLocation">Onayla</button>
+        <button class="modal-btn cancel" @click="closeLocationModal">{{ modalAyarlari.iptal }}</button>
+        <button class="modal-btn confirm" @click="confirmLocation">{{ modalAyarlari.onayla }}</button>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script>
 import { ref, computed, onMounted } from 'vue'
 
-// Reactive data
-const FLOWER_IMAGES = [
-  "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd4608e05ff9a8-a491bc06.jpg",
-  "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd45fceb1f3817-d211b60e.jpg",
-  "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd4143792b02f7-6e9bc994.jpg",
-  "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd41438ca331cb-b6c9ece6.jpg",
-  "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd41439aeb078a-3016b673.jpg"
-]
-
-const currentImageIndex = ref(0)
-const isFavorited = ref(false)
-const favoriteCount = ref(27476)
-const isOrderLoading = ref(false)
-const selectedAddress = ref('Göndereceğiniz mahalleyi, Okul, Hastane vb. seçin')
-const showLocationModal = ref(false)
-const tempAddress = ref('')
-
-// Computed properties
-const currentImage = computed(() => FLOWER_IMAGES[currentImageIndex.value])
-const favoriteIconClass = computed(() => 
-  isFavorited.value ? 'fas fa-heart favorite-icon active' : 'fas fa-heart favorite-icon'
-)
-
-// Methods
-const changeImage = (index) => {
-  currentImageIndex.value = index
-}
-
-const toggleFavorite = () => {
-  isFavorited.value = !isFavorited.value
-  if (isFavorited.value) {
-    favoriteCount.value++
-    alert('Ürün favorilere eklendi! ❤️')
-  } else {
-    favoriteCount.value--
-    alert('Ürün favorilerden çıkarıldı! 💔')
-  }
-}
-
-const addToCart = () => {
-  isOrderLoading.value = true
-  setTimeout(() => {
-    alert('Pembe Lilyum sepete eklendi! Yönlendiriliyorsunuz...')
-    isOrderLoading.value = false
-  }, 2000)
-}
-
-const openLocationModal = () => {
-  tempAddress.value = selectedAddress.value
-  showLocationModal.value = true
-}
-
-const closeLocationModal = () => {
-  showLocationModal.value = false
-}
-
-const confirmLocation = () => {
-  if (tempAddress.value.trim()) {
-    selectedAddress.value = tempAddress.value
-    closeLocationModal()
-    alert('Teslimat adresi başarıyla güncellendi!')
-  }
-}
-
-const handleRatingClick = () => {
-  alert('Tüm değerlendirmeleri görüntülemek için yönlendiriliyorsunuz...')
-}
-
-const handlePaymentOption = (type) => {
-  if (type === 'taksit') {
-    alert('6 aya varan taksit seçenekleri için yönlendiriliyorsunuz...')
-  } else if (type === 'guvenli') {
-    alert('Güvenli ödeme sayfasına yönlendiriliyorsunuz...')
-  }
-}
-
-const handleVisualConfirm = () => {
-  alert('Görsel onayı sistemi hakkında detaylı bilgi için yönlendiriliyorsunuz...')
-}
-
-// Keyboard shortcuts
-onMounted(() => {
-  const handleKeydown = (e) => {
-    if (e.key === 'Escape' && showLocationModal.value) {
-      closeLocationModal()
+export default {
+  name: 'ProductDetail',
+  props: {
+    urunBilgisi: {
+      type: Object,
+      default: () => ({
+        adi: "Pembe Beton Saksıda Pembe Lilyum",
+        fiyat: "859,99 TL",
+        teslimat: "Ücretsiz Teslimat",
+        bilgiNotu: "Yukarıda verilen teslimat süreleri tahmini olup mevzuattaki yasal sürelerin aşılmaması koşuluyla sapmalar yaşanabilmektedir.",
+        degerlendirme: {
+          yildiz: 5,
+          sayi: 1270
+        }
+      })
+    },
+    urunResimleri: {
+      type: Array,
+      default: () => [
+        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd4608e05ff9a8-a491bc06.jpg",
+        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd45fceb1f3817-d211b60e.jpg",
+        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd4143792b02f7-6e9bc994.jpg",
+        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd41438ca331cb-b6c9ece6.jpg",
+        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd41439aeb078a-3016b673.jpg"
+      ]
+    },
+    teslimatAyarlari: {
+      type: Object,
+      default: () => ({
+        placeholder: "Göndereceğiniz mahalleyi, Okul, Hastane vb. seçin",
+        hizliTeslimat: "Yarın / Ücretsiz Teslimat"
+      })
+    },
+    odemeSecenekleri: {
+      type: Object,
+      default: () => ({
+        taksit: "6 Aya Varan Taksit",
+        guvenli: "Güvenli Ödeme"
+      })
+    },
+    siparisAyarlari: {
+      type: Object,
+      default: () => ({
+        buton: "Sipariş Ver",
+        yukleniyor: "İşleniyor..."
+      })
+    },
+    ozellikler: {
+      type: Object,
+      default: () => ({
+        gorselOnay: {
+          baslik: "Görsel Onayı!",
+          aciklama: "Siparişin yola çıkmadan gör! Hazırlanan siparişinizin fotoğrafını önce siz görür ve onaylarsınız."
+        }
+      })
+    },
+    modalAyarlari: {
+      type: Object,
+      default: () => ({
+        baslik: "Teslimat Adresini Seçin",
+        placeholder: "Mahalle, okul, hastane vb. girin...",
+        iptal: "İptal",
+        onayla: "Onayla"
+      })
     }
-    if (e.key === ' ' && !e.target.classList.contains('order-btn')) {
-      e.preventDefault()
-      addToCart()
+  },
+  setup(props, { emit }) {
+    // Reactive data
+    const currentImageIndex = ref(0)
+    const isFavorited = ref(false)
+    const favoriteCount = ref(27476)
+    const isOrderLoading = ref(false)
+    const selectedAddress = ref(props.teslimatAyarlari.placeholder)
+    const showLocationModal = ref(false)
+    const tempAddress = ref('')
+
+    // Computed properties
+    const currentImage = computed(() => props.urunResimleri[currentImageIndex.value])
+    const favoriteIconClass = computed(() => 
+      isFavorited.value ? 'fas fa-heart favorite-icon active' : 'fas fa-heart favorite-icon'
+    )
+
+    // Methods
+    const changeImage = (index) => {
+      currentImageIndex.value = index
     }
-    if (e.key === 'f' || e.key === 'F') {
-      e.preventDefault()
-      toggleFavorite()
+
+    const toggleFavorite = () => {
+      isFavorited.value = !isFavorited.value
+      if (isFavorited.value) {
+        favoriteCount.value++
+        emit('favorite-added')
+      } else {
+        favoriteCount.value--
+        emit('favorite-removed')
+      }
+    }
+
+    const addToCart = () => {
+      isOrderLoading.value = true
+      setTimeout(() => {
+        emit('product-added', props.urunBilgisi)
+        isOrderLoading.value = false
+      }, 2000)
+    }
+
+    const openLocationModal = () => {
+      tempAddress.value = selectedAddress.value
+      showLocationModal.value = true
+    }
+
+    const closeLocationModal = () => {
+      showLocationModal.value = false
+    }
+
+    const confirmLocation = () => {
+      if (tempAddress.value.trim()) {
+        selectedAddress.value = tempAddress.value
+        closeLocationModal()
+        emit('location-updated', tempAddress.value)
+      }
+    }
+
+    const handleRatingClick = () => {
+      emit('rating-clicked')
+    }
+
+    const handlePaymentOption = (type) => {
+      emit('payment-option-clicked', type)
+    }
+
+    const handleVisualConfirm = () => {
+      emit('visual-confirm-clicked')
+    }
+
+    // Keyboard shortcuts
+    onMounted(() => {
+      const handleKeydown = (e) => {
+        if (e.key === 'Escape' && showLocationModal.value) {
+          closeLocationModal()
+        }
+        if (e.key === ' ' && !e.target.classList.contains('order-btn')) {
+          e.preventDefault()
+          addToCart()
+        }
+        if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault()
+          toggleFavorite()
+        }
+      }
+
+      document.addEventListener('keydown', handleKeydown)
+    })
+
+    return {
+      currentImageIndex,
+      isFavorited,
+      favoriteCount,
+      isOrderLoading,
+      selectedAddress,
+      showLocationModal,
+      tempAddress,
+      currentImage,
+      favoriteIconClass,
+      changeImage,
+      toggleFavorite,
+      addToCart,
+      openLocationModal,
+      closeLocationModal,
+      confirmLocation,
+      handleRatingClick,
+      handlePaymentOption,
+      handleVisualConfirm
     }
   }
-
-  document.addEventListener('keydown', handleKeydown)
-})
+}
 </script>
 
 <style scoped>

@@ -1,19 +1,20 @@
 <template>
   <div class="sepetim-container">
-    <div class="page-title">Sepetim</div>
+    <div class="page-title">Sepetim - {{ kullanici.ad || 'Misafir' }}</div>
     
     <div class="product-section">
       <div class="product-card" v-if="isProductInCart">
         <button class="remove-button" @click="removeFromCart" title="Sepetten Çıkar">×</button>
         <div class="product-image-container">
-          <img v-if="productImageUrl" :src="productImageUrl" alt="Çizgili Cam Vazoda 5 Pembe Gül" class="product-image">
+          <img v-if="urunData.resim" :src="urunData.resim" :alt="urunData.adi" class="product-image">
+          <img v-else-if="productImageUrl" :src="productImageUrl" alt="Ürün resmi" class="product-image">
         </div>
         <div class="product-info">
-          <div class="product-title">Çizgili Cam Vazoda 5 Pembe Gül ve Gardak Güller</div>
+          <div class="product-title">{{ urunData.adi || 'Çizgili Cam Vazoda 5 Pembe Gül ve Gardak Güller' }}</div>
           
           <div class="delivery-info">
             <div class="delivery-date">Teslimat Tarihi:</div>
-            <div>30 Ekim, Perşembe, 09:00 - 12:00</div>
+            <div>{{ urunData.teslimatTarihi || '30 Ekim, Perşembe, 09:00 - 12:00' }}</div>
             <div class="free-delivery">Ücretsiz Teslimat</div>
             <div class="price">{{ formatPrice(productPrice) }} TL</div>
           </div>
@@ -64,13 +65,33 @@ import { ref, computed } from 'vue'
 
 export default {
   name: 'Sepetim',
-  setup() {
-    // Reactive data
-    const productPrice = ref(1149.00)
-    const cartItemCount = ref(1)
+  props: {
+    urunData: {
+      type: Object,
+      default: () => ({
+        adi: 'Çizgili Cam Vazoda 5 Pembe Gül ve Gardak Güller',
+        fiyat: 1149.00,
+        adet: 1,
+        resim: '',
+        teslimatTarihi: '30 Ekim, Perşembe, 09:00 - 12:00'
+      })
+    },
+    kullanici: {
+      type: Object,
+      default: () => ({
+        ad: '',
+        email: ''
+      })
+    }
+  },
+  setup(props) {
+    // ARTIK VERİLERİ PROP'LARDAN ALIYORUZ - HOCANIN İSTEDİĞİ GİBİ
+    const productPrice = ref(props.urunData.fiyat)
+    const cartItemCount = ref(props.urunData.adet)
+    const productImageUrl = ref(props.urunData.resim)
+    
     const couponCode = ref('')
     const discount = ref(0)
-    const productImageUrl = ref('https://cdn03.ciceksepeti.com/cicek/vbt1477-1/L/cizgili-cam-vazoda-5-pembe-gul-ve-cardak-guller-vbt1477-a27a6409-df52-4d96-a90c-cabd0bf5a189.jpg')
     const isProductInCart = ref(true)
     
     // Computed properties
@@ -114,9 +135,9 @@ export default {
     return {
       productPrice,
       cartItemCount,
+      productImageUrl,
       couponCode,
       discount,
-      productImageUrl,
       isProductInCart,
       subtotal,
       total,
@@ -130,6 +151,7 @@ export default {
 </script>
 
 <style scoped>
+/* CSS KODU AYNI KALACAK */
 .sepetim-container {
   max-width: 1200px;
   margin: 0 auto;

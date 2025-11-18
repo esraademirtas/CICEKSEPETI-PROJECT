@@ -4,7 +4,7 @@
       <div class="container">
         <div class="logo">
           <div class="logo-container" @click="goHome">
-            <img src="https://cdn.ciceksepeti.com/Themes/Ciceksepeti/Assets/images/ciceksepeti-logo-200.png" alt="çiçeksepeti" class="logo-image" />
+            <img :src="siteBilgisi.logo" :alt="siteBilgisi.siteAdi" class="logo-image" />
           </div>
         </div>
 
@@ -12,7 +12,7 @@
           <input 
             v-model="searchQuery" 
             type="text" 
-            placeholder="Marka,ürün veya kategori ara..."
+            :placeholder="siteBilgisi.placeholder"
             class="search-input"
             @keyup.enter="performSearch"
           >
@@ -41,18 +41,21 @@
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                 <circle cx="12" cy="7" r="4"/>
               </svg>
-              <span class="text">Üyelik</span>
+              <span class="text">{{ kullanici.ad ? kullanici.ad : 'Üyelik' }}</span>
               <svg class="dropdown-arrow" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6"/>
               </svg>
             </button>
             
             <div v-if="showMembershipDropdown" class="membership-dropdown" @mouseenter="showMembershipDropdown = true" @mouseleave="hideMembershipDropdown">
-              <button class="dropdown-btn login-btn" @click="login">
+              <button v-if="!kullanici.ad" class="dropdown-btn login-btn" @click="login">
                 Üye Girişi
               </button>
-              <button class="dropdown-btn signup-btn" @click="signup">
+              <button v-if="!kullanici.ad" class="dropdown-btn signup-btn" @click="signup">
                 Üye Ol
+              </button>
+              <button v-if="kullanici.ad" class="dropdown-btn logout-btn" @click="logout">
+                Çıkış Yap
               </button>
             </div>
           </div>
@@ -70,7 +73,7 @@
 
     <nav class="bottom-nav">
       <div class="container">
-        <a v-for="category in categories" :key="category" href="#" class="nav-item" @click="selectCategory(category)">
+        <a v-for="category in kategoriler" :key="category" href="#" class="nav-item" @click="selectCategory(category)">
           {{ category }}
         </a>
       </div>
@@ -83,33 +86,49 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 
 export default {
   name: 'Header',
-  setup() {
+  props: {
+    siteBilgisi: {
+      type: Object,
+      default: () => ({
+        logo: 'https://cdn.ciceksepeti.com/Themes/Ciceksepeti/Assets/images/ciceksepeti-logo-200.png',
+        siteAdi: 'çiçeksepeti',
+        placeholder: 'Marka,ürün veya kategori ara...'
+      })
+    },
+    kullanici: {
+      type: Object,
+      default: () => ({
+        ad: '',
+        email: ''
+      })
+    },
+    kategoriler: {
+      type: Array,
+      default: () => [
+        'Çiçek', 
+        'Yenilebilir Çiçek', 
+        'Doğum Günü', 
+        'Gönderim Amacı', 
+        'Orkide/Saksı Çiçekleri', 
+        'Hediye', 
+        'Kişiye Özel', 
+        'Hediye Setleri', 
+        'El Yapımı Hediyeler'
+      ]
+    },
+    sepetUrunleri: {
+      type: Array,
+      default: () => []
+    }
+  },
+  setup(props, { emit }) {
     const searchQuery = ref('')
-    const cartItems = ref([
-      { id: 1, name: 'Kırmızı Gül Buketi', quantity: 1 },
-      { id: 2, name: 'Orkide', quantity: 2 }
-    ])
     const showMembershipDropdown = ref(false)
 
+    // Artık cartItems prop'tan geliyor
     const cartItemCount = computed(() => {
-      return cartItems.value.reduce((total, item) => total + item.quantity, 0)
+      return props.sepetUrunleri.reduce((total, item) => total + item.quantity, 0)
     })
-
-    const categories = [
-      'Çiçek', 
-      'Yenilebilir Çiçek', 
-      'Doğum Günü', 
-      'Gönderim Amacı', 
-      'Orkide/Saksı Çiçekleri', 
-      'Hediye', 
-      'Kişiye Özel', 
-      'Hediye Setleri', 
-      'El Yapımı Hediyeler'
-    ]
-
-    const toggleMembershipDropdown = () => {
-      showMembershipDropdown.value = !showMembershipDropdown.value
-    }
 
     const hideMembershipDropdown = () => {
       showMembershipDropdown.value = false;
@@ -117,34 +136,39 @@ export default {
 
     const performSearch = () => {
       if (searchQuery.value.trim()) {
-        alert('Arama yapılıyor: ' + searchQuery.value)
+        emit('search-performed', searchQuery.value)
       }
     }
 
     const goHome = () => {
-      alert('Ana sayfaya gidiliyor')
+      emit('home-clicked')
     }
 
     const login = () => {
       showMembershipDropdown.value = false
-      alert('Üye girişi sayfasına gidiliyor')
+      emit('login-clicked')
     }
 
     const signup = () => {
       showMembershipDropdown.value = false
-      alert('Üye ol sayfasına gidiliyor')
+      emit('signup-clicked')
+    }
+
+    const logout = () => {
+      showMembershipDropdown.value = false
+      emit('logout-clicked')
     }
 
     const showCart = () => {
-      alert('Sepet gösteriliyor - Toplam ' + cartItemCount.value + ' ürün')
+      emit('cart-clicked', cartItemCount.value)
     }
 
     const trackOrder = () => {
-      alert('Sipariş takibi sayfasına gidiliyor')
+      emit('track-order-clicked')
     }
 
     const selectCategory = (category) => {
-      alert('Kategori seçildi: ' + category)
+      emit('category-selected', category)
     }
 
     const handleClickOutside = (event) => {
@@ -164,16 +188,14 @@ export default {
 
     return {
       searchQuery,
-      cartItems,
       showMembershipDropdown,
       cartItemCount,
-      categories,
-      toggleMembershipDropdown,
       hideMembershipDropdown,
       performSearch,
       goHome,
       login,
       signup,
+      logout,
       showCart,
       trackOrder,
       selectCategory
@@ -183,34 +205,31 @@ export default {
 </script>
 
 <style scoped>
+/* CSS KODU AYNEN KALDI - HİÇ DEĞİŞMEDİ */
 .header {
   background: white;
-  /* box-shadow'ı tamamen kaldırın veya değiştirin */
-  box-shadow: none; /* Yansımalı gölgeyi kaldır */
+  box-shadow: none;
   font-family: Arial, sans-serif;
   width: 100%; 
   margin: 0;   
   padding: 0;
   position: relative;
   z-index: 1000;
-  /* Alt border ekleyin */
-  border-bottom: 1px solid #e0e0e0; /* Düz gri çizgi */
+  border-bottom: 1px solid #e0e0e0;
 }
 
-/* Header'ı daha sağa almak için margin'i arttır */
 .container {
   max-width: 1100px;
-  margin: 0 0 0 190px; /* 50px yerine 80px - daha sağa kaydı */
+  margin: 0 0 0 190px;
   padding: 0 20px; 
   display: flex;
   align-items: center;
 }
 
-/* DİKEY BOŞLUK ARTIRILDI */
 .main-header {
   background: white;
   padding: 1rem 0;
-  border-bottom: 1px solid #e0e0e0; /* Düz gri çizgi */
+  border-bottom: 1px solid #e0e0e0;
   width: 100%;
   margin-bottom: 0;
 }
@@ -220,7 +239,6 @@ export default {
   gap: 0.3rem;
 }
 
-/* LOGO BLOK GENİŞLİĞİ KISITLANDI (Sağa kaydırma için) */
 .logo {
   width: 160px; 
   flex-shrink: 0;
@@ -239,23 +257,15 @@ export default {
   object-fit: contain;
 }
 
-/* ARAMA ÇUBUĞU DÜZENLEMESİ */
 .search-bar {
   display: flex;
   flex: 1;
-  
-  /* Maksimum genişlik kısaltıldı */
   max-width: 450px; 
-  
   background: white;
   border: 1px solid #666;
   border-radius: 8px;
   overflow: hidden;
-  
-  /* Yükseklik artırıldı */
   height: 45px; 
-  
-  /* Logoya yaklaştırmak için dış boşluk azaltıldı */
   margin: 0 2rem 0 -10px; 
 }
 
@@ -274,9 +284,7 @@ export default {
 
 .search-input {
   flex: 1;
-  /* Yüksekliğe uydurmak için padding artırıldı */
   padding: 0.7rem 1rem; 
-  
   border: none;
   outline: none;
   font-size: 0.9rem;
@@ -297,9 +305,7 @@ export default {
   background: #4CAF50;
   color: white;
   border: none;
-  /* Yüksekliğe uydurmak için padding artırıldı */
   padding: 0.5rem; 
-  
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -341,7 +347,7 @@ export default {
 }
 
 .action-btn .text {
-  font-size: 0.9rem; /* Aksiyon yazıları boyutu */
+  font-size: 0.9rem;
   color: #666;
   white-space: nowrap;
   order: 2;
@@ -376,7 +382,7 @@ export default {
 }
 
 .bottom-nav {
-  background: white; /* Slider ile aynı beyaz */
+  background: white;
   border-top: 1px solid #e9ecef;
   border-bottom: 1px solid #e9ecef;
   padding: 0.8rem 0;
@@ -394,7 +400,7 @@ export default {
 .nav-item {
   color: #333;
   text-decoration: none;
-  font-size: 0.8rem; /* Alt menü yazı boyutu güncellendi */
+  font-size: 0.8rem;
   font-weight: 500;
   white-space: nowrap;
   padding: 0.2rem 0.6rem; 
@@ -476,6 +482,15 @@ export default {
 .signup-btn:hover {
   background: #f8f9fa;
   border-color: #ccc !important;
+}
+
+.logout-btn {
+  background: #ff4757;
+  color: white;
+}
+
+.logout-btn:hover {
+  background: #ff3742;
 }
 
 @media (max-width: 768px) {

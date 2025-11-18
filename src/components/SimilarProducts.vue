@@ -1,10 +1,10 @@
 <template>
   <div class="container">
     <div class="similar-products">
-      <h2 class="section-title">İlginizi Çekebilecek Benzer Seçenekler</h2>
+      <h2 class="section-title">{{ baslik }}</h2>
       <div class="products-grid">
         <div 
-          v-for="(product, index) in similarProducts" 
+          v-for="(product, index) in benzerUrunler" 
           :key="index"
           class="product-card"
           @click="handleProductClick(product)"
@@ -22,63 +22,84 @@
   </div>
 </template>
 
-<script setup>
+<script>
 import { ref } from 'vue'
 
-const similarProducts = ref([
-  {
-    category: "Perşembe Ücretsiz Teslimat",
-    name: "Pembe Gazete Kağıdı Bukette Beyaz Papatyalar",
-    price: "469.99 TL",
-    installment: "199 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/at5771-1/L/at5771-1-8dd62f3604fdf95-bcfc4c10.jpg"
+export default {
+  name: 'SimilarProducts',
+  props: {
+    benzerUrunler: {
+      type: Array,
+      default: () => [
+        {
+          category: "Perşembe Ücretsiz Teslimat",
+          name: "Pembe Gazete Kağıdı Bukette Beyaz Papatyalar",
+          price: "469.99 TL",
+          installment: "199 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/at5771-1/L/at5771-1-8dd62f3604fdf95-bcfc4c10.jpg"
+        },
+        {
+          category: "Perşembe Ücretsiz Teslimat", 
+          name: "Sarı Buket Kağıtlı Saksıda Çiftli Mor Orkide",
+          price: "1299.00 TL",
+          installment: "124.99 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/at5918-1/L/sari-buket-kagitli-saksida-ciftli-mor-orkide-at5918-d559dde4-e7c3-418f-99f6-928d3807a47b.jpg"
+        },
+        {
+          category: "Perşembe Ücretsiz Teslimat",
+          name: "2 Dal Beyaz Orkide Çiçeği", 
+          price: "1199.00 TL",
+          installment: "240 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/at773-1/L/2-dal-beyaz-orkide-cicegi-at773-24dab645-da4c-43fd-bbf6-737b5d15013d.jpg"
+        },
+        {
+          category: "Perşembe Ücretsiz Teslimat",
+          name: "Gazete Buket Kağıtlı Saksıda Beyaz Çiftli Orkide",
+          price: "1249.00 TL", 
+          installment: "229.00 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/vbt1302-1/L/gazete-buket-kagitli-saksida-beyaz-ciftli-orkide-vbt1302-d46dc497-e56d-412b-9eb8-2f01cf3500d5.jpg"
+        },
+        {
+          category: "Perşembe Ücretsiz Teslimat", 
+          name: "Sarı Bukette Beyaz Papatyalar",
+          price: "539.99 TL",
+          installment: "139.99 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/at5865-1/L/sari-bukette-beyaz-papatyalar-at5865-8be6236e-eddc-44c9-9447-0b8fe0b6c9f5.jpg"
+        },
+        {
+          category: "Perşembe Ücretsiz Teslimat",
+          name: "Saksıda Beyaz Spatifilyum",
+          price: "619.99 TL",
+          installment: "180 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/bt119-1/L/bt119-1-8dd12ef81d949e6-84af1dc7.jpg"
+        },
+        {
+          category: "Perşembe Ücretsiz Teslimat",
+          name: "Beyaz Çizgili Polimer Vazoda 5 Lila Gül ve Okaliptus",
+          price: "649.99 TL",
+          installment: "199.99 TL'den Başlayan Taksitlerle",
+          imageUrl: "https://cdn03.ciceksepeti.com/cicek/vbt1416-1/L/beyaz-cizgili-polimer-vazoda-5-lila-gul-ve-okaliptus-vbt1416-6162a981-0273-4b1b-a8bd-91d70af9f91f.jpg"
+        }
+      ]
+    },
+    baslik: {
+      type: String,
+      default: "İlginizi Çekebilecek Benzer Seçenekler"
+    },
+    anaUrun: {
+      type: Object,
+      default: () => ({})
+    }
   },
-  {
-    category: "Perşembe Ücretsiz Teslimat", 
-    name: "Sarı Buket Kağıtlı Saksıda Çiftli Mor Orkide",
-    price: "1299.00 TL",
-    installment: "124.99 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/at5918-1/L/sari-buket-kagitli-saksida-ciftli-mor-orkide-at5918-d559dde4-e7c3-418f-99f6-928d3807a47b.jpg"
-  },
-  {
-    category: "Perşembe Ücretsiz Teslimat",
-    name: "2 Dal Beyaz Orkide Çiçeği", 
-    price: "1199.00 TL",
-    installment: "240 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/at773-1/L/2-dal-beyaz-orkide-cicegi-at773-24dab645-da4c-43fd-bbf6-737b5d15013d.jpg"
-  },
-  {
-    category: "Perşembe Ücretsiz Teslimat",
-    name: "Gazete Buket Kağıtlı Saksıda Beyaz Çiftli Orkide",
-    price: "1249.00 TL", 
-    installment: "229.00 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/vbt1302-1/L/gazete-buket-kagitli-saksida-beyaz-ciftli-orkide-vbt1302-d46dc497-e56d-412b-9eb8-2f01cf3500d5.jpg"
-  },
-  {
-    category: "Perşembe Ücretsiz Teslimat", 
-    name: "Sarı Bukette Beyaz Papatyalar",
-    price: "539.99 TL",
-    installment: "139.99 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/at5865-1/L/sari-bukette-beyaz-papatyalar-at5865-8be6236e-eddc-44c9-9447-0b8fe0b6c9f5.jpg"
-  },
-  {
-    category: "Perşembe Ücretsiz Teslimat",
-    name: "Saksıda Beyaz Spatifilyum",
-    price: "619.99 TL",
-    installment: "180 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/bt119-1/L/bt119-1-8dd12ef81d949e6-84af1dc7.jpg"
-  },
-  {
-    category: "Perşembe Ücretsiz Teslimat",
-    name: "Beyaz Çizgili Polimer Vazoda 5 Lila Gül ve Okaliptus",
-    price: "649.99 TL",
-    installment: "199.99 TL'den Başlayan Taksitlerle",
-    imageUrl: "https://cdn03.ciceksepeti.com/cicek/vbt1416-1/L/beyaz-cizgili-polimer-vazoda-5-lila-gul-ve-okaliptus-vbt1416-6162a981-0273-4b1b-a8bd-91d70af9f91f.jpg"
-  }
-])
+  setup(props, { emit }) {
+    const handleProductClick = (product) => {
+      emit('product-selected', product);
+    }
 
-const handleProductClick = (product) => {
-  alert(`${product.name}\n${product.price}\n\nÜrün detay sayfasına yönlendiriliyorsunuz...`)
+    return {
+      handleProductClick
+    }
+  }
 }
 </script>
 
