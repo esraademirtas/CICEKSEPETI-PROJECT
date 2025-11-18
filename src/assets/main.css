@@ -1,0 +1,68 @@
+/* src/main.css Dosyası (Final Versiyon) */
+
+/* base.css dosyasını içeri aktarın (varsa) */
+@import './base.css';
+
+/* *************************************************************** */
+/* GLOBAL SIFIRLAMA (TAM GENİŞLİK VE BOŞLUKSUZLUK İÇİN KRİTİK)      */
+/* *************************************************************** */
+
+body,
+html {
+  /* Tarayıcıların varsayılan dış boşluklarını SIFIRLA */
+  margin: 0 !important; 
+  padding: 0 !important;
+  
+  /* Arka planı kesinlikle BEYAZ yap */
+  background-color: #ffffff !important; 
+  
+  /* Sayfanın yatay kaymasını (scroll) engeller */
+  overflow-x: hidden; 
+}
+
+/* Tüm elementler için kutu modelini sıfırla */
+* {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------- */
+
+/* #app AYARLARI */
+/* #app'i tam genişlikte ve boşluksuz bırakıyoruz. 
+   İçeriğin ortalanması artık App.vue'daki .content-wrapper tarafından yönetiliyor. */
+#app {
+  max-width: none; /* KRİTİK: Genişlik sınırlamasını kaldır */
+  margin: 0;       /* KRİTİK: Ortalamayı kaldır */
+  padding: 0;      /* KRİTİK: Dış boşluğu kaldır */
+  width: 100%;
+  font-weight: normal;
+}
+
+/* Body'ye uygulanan flexbox'ı kaldırıyoruz */
+body {
+  /* display: flex ve place-items: center ayarları kaldırıldı */
+  font-family: 'Arial', sans-serif;
+}
+
+/* Media Query içindeki #app ve body ayarları da kaldırıldı. */
+/* Header'ın tam genişlikte olmasını engellemeyecek şekilde bırakıldı. */
+
+/* Diğer bağlantı stilleriniz (korundu) */
+a,
+.green {
+  text-decoration: none;
+  color: hsla(160, 100%, 37%, 1);
+  transition: 0.4s;
+  padding: 3px;
+}
+
+@media (hover: hover) {
+  a:hover {
+    background-color: hsla(160, 100%, 37%, 0.2);
+  }
+}
+
+/* Gerekliyse masaüstü görünümü için min-width 1024px stili */
+@media (min-width: 1024px) {
+  /* Bu blok içeriğini temizledik, çünkü Header ve layout'a müdahale ediyordu */
+}
