@@ -1,147 +1,169 @@
 <template>
   <div class="footer-container">
-    <!-- Hakkımızda Bölümü -->
+    <!-- Hakkımızda Kısmı -->
     <div class="about-section">
       <div class="about-content">
-        <h2 class="about-title">{{ hakkimizda.baslik }}</h2>
+        <h2 class="about-title">
+          Türkiye'nin En Büyük Çiçekçisi ve Hediye Platformu
+        </h2>
         <div class="about-text">
-          <p v-for="(paragraf, index) in hakkimizda.icerik" :key="index">{{ paragraf }}</p>
+          <p>
+            ÇiçekSepeti her şehirde sahip olduğu Türkiye'nin en geniş çiçekçi
+            ağı ve binlerce çeşit hediye seçeneği ile özel anlarınızı
+            taçlandırıyor. Sürekli yenilikçi yaklaşımımız, hızlı teslimat
+            seçeneklerimiz ve güvenilir hizmet anlayışımızla, her türlü özel gün
+            için en estetik ve anlamlı seçimleri bir araya getiriyoruz.
+          </p>
+          <p>
+            ÇiçekSepeti ile her anı unutulmaz kılın. Lider platformumuz
+            üzerinden İstanbul ya da Ankara gibi büyük şehirlerin çiçekçi
+            ağından ötesine ulaşın. Tüm Türkiye'deki sevdiklerinize her gün aynı
+            gün teslim edilen premium taze çiçek ve gurme lezzet çeşitleri ile
+            mutlu edin. Size en yakın çiçekçi olmanın yanı sıra, el yapım
+            ürünlerden elektroniğe kadar birçok kategoride kolayca alışveriş
+            yapabileceğiniz, kullanıcı dostu bir pazaryeri sunuyoruz.
+          </p>
+          <p>
+            İstanbul'un çiçekçisi olarak kısa sürede tüm ülke genelinde tek
+            lider çiçekçi adresi olan ÇiçekSepeti ile Türkiye'de ve İstanbul'da
+            hızlı çiçek gönderimi deneyimine davranıştır. Yıllara dayalı
+            tecrübemiz, güçlü dağıtım ağımız ve güvenilir çiçekçi iş
+            birliklerimizle, İstanbul'un ve Türkiye'nin en uzak köşelerine bile
+            dakikalar içinde ulaşan sorunsuz bir hizmet sunuyoruz.
+          </p>
+          <p>
+            Sevdiklerinizi her yerde ve her zaman mutlu etmeniz için ÇiçekSepeti
+            yanınızda. Siz de hızlı çiçek ve hediye teslimat avantajıyla son
+            dakika alışverişlerinizi pratik bir şekilde tamamlayabilirsiniz.
+          </p>
         </div>
       </div>
     </div>
 
-    <!-- Üst Banner -->
     <div class="footer-top-banner">
       <div class="personal-data-notice">
-        <p class="notice-text" v-html="veriGuvenligi.metin"></p>
+        <p class="notice-text">
+          Ciceksepeti.com olarak kişisel verilerinizin gizliliğini önemsiyoruz.
+          6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında
+          oluşturduğumuz<br />
+          aydınlatma metnine <a href="#">buradan</a> ulaşabilirsiniz.
+        </p>
       </div>
     </div>
-    
+
     <!-- Ana Footer İçeriği -->
     <div class="footer-content">
-      <div 
-        v-for="(section, key) in footerSections" 
-        :key="key"
-        class="footer-section"
-      >
-        <h3>{{ section.title }}</h3>
+      <div class="footer-section">
+        <h3>{{ footerData.favoriler.title }}</h3>
         <ul class="footer-links">
-          <li v-for="(link, index) in section.links" :key="index">
+          <li v-for="(link, index) in footerData.favoriler.links" :key="index">
+            <a href="#">{{ link }}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>{{ footerData.kurumsal.title }}</h3>
+        <ul class="footer-links">
+          <li v-for="(link, index) in footerData.kurumsal.links" :key="index">
+            <a href="#">{{ link }}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>{{ footerData.iletisim.title }}</h3>
+        <ul class="footer-links">
+          <li v-for="(link, index) in footerData.iletisim.links" :key="index">
+            <a href="#">{{ link }}</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h3>{{ footerData.ozelGunler.title }}</h3>
+        <ul class="footer-links">
+          <li v-for="(link, index) in footerData.ozelGunler.links" :key="index">
             <a href="#">{{ link }}</a>
           </li>
         </ul>
       </div>
     </div>
-    
-    <!-- Alt Bilgi -->
+
     <div class="footer-bottom">
-      <p class="copyright">{{ telifHakki }}</p>
+      <p class="copyright">© 2025 ÇiçekSepeti.com - Tüm hakları saklıdır.</p>
     </div>
   </div>
 </template>
 
-<script>
-export default {
-  name: 'Footer',
-  props: {
-    hakkimizda: {
-      type: Object,
-      default: () => ({
-        baslik: "Türkiye'nin En Büyük Çiçekçisi ve Hediye Platformu",
-        icerik: [
-          "ÇiçekSepeti her şehirde sahip olduğu Türkiye'nin en geniş çiçekçi ağı ve binlerce çeşit hediye seçeneği ile özel anlarınızı taçlandırıyor. Sürekli yenilikçi yaklaşımımız, hızlı teslimat seçeneklerimiz ve güvenilir hizmet anlayışımızla, her türlü özel gün için en estetik ve anlamlı seçimleri bir araya getiriyoruz.",
-          "ÇiçekSepeti ile her anı unutulmaz kılın. Lider platformumuz üzerinden İstanbul ya da Ankara gibi büyük şehirlerin çiçekçi ağından ötesine ulaşın. Tüm Türkiye'deki sevdiklerinize her gün aynı gün teslim edilen premium taze çiçek ve gurme lezzet çeşitleri ile mutlu edin. Size en yakın çiçekçi olmanın yanı sıra, el yapım ürünlerden elektroniğe kadar birçok kategoride kolayca alışveriş yapabileceğiniz, kullanıcı dostu bir pazaryeri sunuyoruz.",
-          "İstanbul'un çiçekçisi olarak kısa sürede tüm ülke genelinde tek lider çiçekçi adresi olan ÇiçekSepeti ile Türkiye'de ve İstanbul'da hızlı çiçek gönderimi deneyimine davranıştır. Yıllara dayalı tecrübemiz, güçlü dağıtım ağımız ve güvenilir çiçekçi iş birliklerimizle, İstanbul'un ve Türkiye'nin en uzak köşelerine bile dakikalar içinde ulaşan sorunsuz bir hizmet sunuyoruz.",
-          "Sevdiklerinizi her yerde ve her zaman mutlu etmeniz için ÇiçekSepeti yanınızda. Siz de hızlı çiçek ve hediye teslimat avantajıyla son dakika alışverişlerinizi pratik bir şekilde tamamlayabilirsiniz."
-        ]
-      })
-    },
-    veriGuvenligi: {
-      type: Object,
-      default: () => ({
-        metin: `Ciceksepeti.com olarak kişisel verilerinizin gizliliğini önemsiyoruz. 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında oluşturduğumuz<br>
-          aydınlatma metnine <a href="#">buradan</a> ulaşabilirsiniz.`
-      })
-    },
-    footerSections: {
-      type: Object,
-      default: () => ({
-        favoriler: {
-          title: "Favori bilgiler",
-          links: [
-            "Çiçek bakımı",
-            "Çiçek ertipimde hottar",
-            "Çiçek aralımları",
-            "Özel güvenliği",
-            "Konumlarını göre çiçeksiz",
-            "Yenilebilir cicel soklama koşulları",
-            "Sıra haftası",
-            "Ürün kullanıcı kriterleri",
-            "Hedmet moduları",
-            "Bilginin geneticilere storederi",
-            "Elektrik güvenli olayı"
-          ]
-        },
-        kurumsal: {
-          title: "Kurumsal",
-          links: [
-            "Hakkımızda",
-            "Çiçekleşme möteni politikası",
-            "Ürün güvenliği",
-            "Kurumsal müşterilerimizi",
-            "Rektanslarımız",
-            "Kampanyalar",
-            "Dünya pazarlama hesebeli",
-            "Rüyü birliğinin kurumsal",
-            "Çiçekleşme uygulama satışmanızı",
-            "İş ankara ve etik kuralları",
-            "Kişisel verilerin korunması ve güzlük politikası",
-            "Çiçek politikası",
-            "Mali güvenliği makinesi",
-            "Yakıt et politikası"
-          ]
-        },
-        iletisim: {
-          title: "İletişim",
-          links: [
-            "Bize ulaşım",
-            "Birce standardı sorular",
-            "Çiçekleştiriyoruz satış yaşı",
-            "Kadır hak",
-            "Çiçekleşme i paravram kolaydıkları",
-            "Hesap bilgeleri"
-          ]
-        },
-        ozelGunler: {
-          title: "Özel günler",
-          links: [
-            "Sinoplâm günü hediyeleri",
-            "Kololları günü hediyeleri",
-            "Ancaklar günü hediyeleri",
-            "Blusları günü hediyeleri",
-            "Öğretmenler günü hediyeleri",
-            "Yüksek hediyeleri",
-            "Bluslı pratay",
-            "Türk durum hediyeleri",
-            "Ancaklar günü hediyeleri",
-            "Hemeysefer günü hediyeleri",
-            "Eurasikalı günü hediyeleri",
-            "Diş hekimleri günü hediyeleri"
-          ]
-        }
-      })
-    },
-    telifHakki: {
-      type: String,
-      default: "© 2025 ÇiçekSepeti.com - Tüm hakları saklıdır."
-    }
+<script setup>
+import { ref } from "vue";
+
+const footerData = ref({
+  favoriler: {
+    title: "Faydalı Bilgiler",
+    links: [
+      "Çiçek Bakımı",
+      "Çiçek Eşliğinde Notlar",
+      "Çiçek Anlamları",
+      "Özel Günler",
+      "Mesimlere Göre Çiçekler",
+      "Yenilebilir Çiçek Saklama Koşulları",
+      "Site Haritası",
+      "Ürün Sıralama Kriterleri",
+      "Teslimat İpuçları",
+      "Şipariş Güncelleme Süreçleri",
+      "Sipariş Görsel Onay",
+    ],
   },
-  setup(props) {
-    return {
-      // Props'ları direkt kullanabiliriz
-    }
-  }
-}
+  kurumsal: {
+    title: "Kurumsal",
+    links: [
+      "Hakkımızda",
+      "Çiçeksepeti Müşteri Politikası",
+      "Ürün Güvenliği",
+      "Kurumsal Müşterilerimiz",
+      "Reklamlarımız",
+      "Kampanyalar",
+      "Duyarlı Pazarlama Hareketi",
+      "Bilgi Toplumu Hizmetleri",
+      "Çiçeksepeti Üyelik Sözleşmesi",
+      "İş Ahlakı ve Etik Kuralları",
+      "Kişisel Verilerin Korunması ve Gizlilik Politikası",
+      "Çerez Politikası",
+      "Bilgi Güvenliği Politikası",
+      "Yeşil IT Politikası",
+    ],
+  },
+  iletisim: {
+    title: "İletişim",
+    links: [
+      "Bize Ulaşın",
+      "Sıkça Sorulan Sorular",
+      "Çiçeksepeti'nde Satış Yap",
+      "Kolay İade",
+      "Çiçeksepeti Pazaryeri Kolaylıkları",
+      "Hesap Bilgileri",
+    ],
+  },
+  ozelGunler: {
+    title: "Özel Günler",
+    links: [
+      "Sevgililer Günü Hediyeleri",
+      "Kadınlar Günü Hediyeleri",
+      "Anneler Günü Hediyeleri",
+      "Babalar Günü Hediyeleri",
+      "Öğretmenler Günü Hediyeleri",
+      "Yılbaşı Hediyeleri",
+      "Black Friday",
+      "Tıp Bayramı Hediyeleri",
+      "Avukatlar Günü Hediyeleri",
+      "Hemşireler Günü Hediyeleri",
+      "Eczacılık Günü Hediyeleri",
+      "Diş Hekimleri Günü Hediyeleri",
+    ],
+  },
+});
 </script>
 
 <style scoped>
@@ -161,7 +183,6 @@ export default {
   box-shadow: none;
 }
 
-/* Hakkımızda Bölümü */
 .about-section {
   padding: 40px 20px 40px 50px;
   border-bottom: 1px solid #e0e0e0;
@@ -176,7 +197,7 @@ export default {
   font-size: 24px;
   font-weight: bold;
   margin-bottom: 20px;
-  text-align: left;
+  text-align: left; 
 }
 
 .about-text {
@@ -276,18 +297,17 @@ export default {
   margin: 0;
 }
 
-/* Responsive Tasarım */
 @media (max-width: 992px) {
   .about-section {
     padding: 30px 20px 30px 20px;
   }
-  
+
   .footer-content {
     grid-template-columns: repeat(2, 1fr);
     gap: 30px;
     padding: 30px 20px 20px 20px;
   }
-  
+
   .footer-top-banner,
   .footer-bottom {
     padding: 15px 20px;
@@ -298,31 +318,31 @@ export default {
   .about-section {
     padding: 25px 15px 25px 15px;
   }
-  
+
   .about-title {
     font-size: 20px;
     text-align: left;
   }
-  
+
   .about-text {
     font-size: 13px;
     text-align: left;
   }
-  
+
   .footer-content {
     grid-template-columns: 1fr;
     gap: 25px;
     padding: 25px 15px 15px 15px;
   }
-  
+
   .footer-top-banner {
     padding: 15px 15px;
   }
-  
+
   .footer-bottom {
     padding: 15px 15px;
   }
-  
+
   .personal-data-notice,
   .footer-section h3,
   .footer-links,

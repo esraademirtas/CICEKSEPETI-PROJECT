@@ -9,19 +9,36 @@
             class="thumbnail" 
             :class="{ active: currentImageIndex === index }"
             @click="changeImage(index)"
+            role="button"
+            tabindex="0"
+            @keyup.enter="changeImage(index)"
           >
-            <img :src="url" :alt="urunBilgisi.adi + ' ' + (index + 1)">
+            <img 
+              :src="url" 
+              :alt="`${urunBilgisi.adi} - ${index + 1}`" 
+              loading="lazy"
+            >
           </div>
         </div>
         <div class="main-image-container">
-          <a :href="currentImage" class="image-link" target="_blank" title="Büyük görüntüle">
-            <img :src="currentImage" :alt="urunBilgisi.adi" class="main-image">
+          <a 
+            :href="currentImage" 
+            class="image-link" 
+            target="_blank" 
+            :title="`${urunBilgisi.adi} - Büyük görüntüle`"
+            rel="noopener noreferrer"
+          >
+            <img 
+              :src="currentImage" 
+              :alt="urunBilgisi.adi" 
+              class="main-image"
+              loading="eager"
+            >
           </a>
         </div>
       </div>
       
       <div class="product-info">
-        <!-- BİRLEŞTİRİLMİŞ KART: Ürün Adı, Fiyat, Teslimat ve Değerlendirme -->
         <div class="price-rating-card">
           <div class="product-title-section">
             <h1 class="product-title-light">{{ urunBilgisi.adi }}</h1>
@@ -31,24 +48,28 @@
               <div class="price-container">
                 <span class="price">{{ urunBilgisi.fiyat }}</span>
                 <div class="delivery-info">
-                  <i class="fas fa-shipping-fast"></i> {{ urunBilgisi.teslimat }}
+                  <i class="fas fa-shipping-fast" aria-hidden="true"></i> 
+                  {{ urunBilgisi.teslimat }}
                 </div>
               </div>
             </div>
             <div class="rating-section">
-              <div class="stars">
-                <i v-for="n in urunBilgisi.degerlendirme.yildiz" :key="n" class="fas fa-star"></i>
-              </div>
-              <a href="#" class="rating-link" @click.prevent="handleRatingClick">{{ urunBilgisi.degerlendirme.sayi }} Değerlendirme</a>
+              <button 
+                class="rating-link" 
+                @click.prevent="handleRatingClick"
+                aria-label="Ürün değerlendirmelerini görüntüle"
+              >
+                {{ urunBilgisi.degerlendirme.sayi }} Değerlendirme
+              </button>
             </div>
           </div>
         </div>
         
         <!-- Lokasyon ve Teslimat Bilgileri -->
-        <div class="location-delivery-card" @click="openLocationModal">
+        <div class="location-delivery-card" @click="openLocationModal" role="button" tabindex="0">
           <div class="location-section">
             <div class="location-title">
-              <i class="fas fa-map-marker-alt location-icon"></i>
+              <i class="fas fa-map-marker-alt location-icon" aria-hidden="true"></i>
               Teslimat Adresi
             </div>
             <input 
@@ -57,20 +78,30 @@
               :value="selectedAddress" 
               readonly
               :placeholder="teslimatAyarlari.placeholder"
+              aria-label="Teslimat adresi"
             >
           </div>
           
           <div class="delivery-section">
             <div class="payment-options-horizontal">
               <div class="delivery-main">
-                <i class="fas fa-bolt"></i> {{ teslimatAyarlari.hizliTeslimat }}
+                <i class="fas fa-bolt" aria-hidden="true"></i> 
+                {{ teslimatAyarlari.hizliTeslimat }}
               </div>
-              <div class="payment-option" @click.stop="handlePaymentOption('taksit')">
-                <i class="fas fa-credit-card"></i> {{ odemeSecenekleri.taksit }}
-              </div>
-              <div class="payment-option" @click.stop="handlePaymentOption('guvenli')">
-                <i class="fas fa-shield-alt"></i> {{ odemeSecenekleri.guvenli }}
-              </div>
+              <button 
+                class="payment-option-text" 
+                @click.stop="handlePaymentOption('taksit')"
+                aria-label="Taksit seçenekleri"
+              >
+                {{ odemeSecenekleri.taksit }}
+              </button>
+              <button 
+                class="payment-option-text" 
+                @click.stop="handlePaymentOption('guvenli')"
+                aria-label="Güvenli ödeme bilgisi"
+              >
+                {{ odemeSecenekleri.guvenli }}
+              </button>
             </div>
           </div>
         </div>
@@ -79,21 +110,36 @@
         
         <!-- Sipariş Butonu ve Favori Alanı -->
         <div class="order-favorite-section">
-          <button class="order-btn" @click="addToCart" :disabled="isOrderLoading">
-            <i class="fas fa-shopping-cart"></i> 
+          <button 
+            class="order-btn" 
+            @click="addToCart" 
+            :disabled="isOrderLoading"
+            :aria-label="isOrderLoading ? 'Sipariş işleniyor' : 'Sepete ekle'"
+          >
+            <i class="fas fa-shopping-cart" aria-hidden="true"></i> 
             <span v-if="isOrderLoading">{{ siparisAyarlari.yukleniyor }}</span>
             <span v-else>{{ siparisAyarlari.buton }}</span>
           </button>
           <div class="favorite-side">
-            <i :class="favoriteIconClass" @click="toggleFavorite"></i>
-            <div class="favorite-count">{{ favoriteCount }} Kişinin<br>Favorisi</div>
+            <button 
+              :class="favoriteIconClass" 
+              @click="toggleFavorite"
+              :aria-label="isFavorited ? 'Favorilerden çıkar' : 'Favorilere ekle'"
+            ></button>
+            <div class="favorite-count-text">{{ formattedFavoriteCount }}</div>
           </div>
         </div>
         
         <div class="divider"></div>
         
-        <!-- Görsel Onayı Kartı - Su Yeşili -->
-        <div class="visual-confirm" @click="handleVisualConfirm">
+        <!-- Görsel Onayı Kartı -->
+        <div 
+          class="visual-confirm" 
+          @click="handleVisualConfirm"
+          role="button"
+          tabindex="0"
+          aria-label="Görsel onay özelliği hakkında bilgi"
+        >
           <div class="visual-title">
             <span class="visual-icon">🟧</span>
             {{ ozellikler.gorselOnay.baslik }}
@@ -110,226 +156,252 @@
     </div>
   </div>
 
-  <!-- Adres Seçim Modal -->
-  <div class="location-modal" :class="{ active: showLocationModal }" @click="closeLocationModal">
+  <!-- Adres Seçim -->
+  <div 
+    class="location-modal" 
+    :class="{ active: showLocationModal }" 
+    @click="closeLocationModal"
+    role="dialog"
+    aria-labelledby="modal-title"
+    aria-modal="true"
+    v-if="showLocationModal"
+  >
     <div class="modal-content" @click.stop>
-      <h3 class="modal-title">{{ modalAyarlari.baslik }}</h3>
+      <h3 class="modal-title" id="modal-title">{{ modalAyarlari.baslik }}</h3>
       <input 
         type="text" 
         class="modal-input" 
         v-model="tempAddress"
         :placeholder="modalAyarlari.placeholder"
         @keyup.enter="confirmLocation"
+        ref="addressInput"
+        aria-label="Teslimat adresi girin"
       >
       <div class="modal-buttons">
-        <button class="modal-btn cancel" @click="closeLocationModal">{{ modalAyarlari.iptal }}</button>
-        <button class="modal-btn confirm" @click="confirmLocation">{{ modalAyarlari.onayla }}</button>
+        <button 
+          class="modal-btn cancel" 
+          @click="closeLocationModal"
+          aria-label="Adres seçimini iptal et"
+        >
+          {{ modalAyarlari.iptal }}
+        </button>
+        <button 
+          class="modal-btn confirm" 
+          @click="confirmLocation"
+          :disabled="!tempAddress.trim()"
+          aria-label="Adresi onayla"
+        >
+          {{ modalAyarlari.onayla }}
+        </button>
       </div>
     </div>
   </div>
 </template>
 
-<script>
-import { ref, computed, onMounted } from 'vue'
+<script setup>
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 
-export default {
-  name: 'ProductDetail',
-  props: {
-    urunBilgisi: {
-      type: Object,
-      default: () => ({
-        adi: "Pembe Beton Saksıda Pembe Lilyum",
-        fiyat: "859,99 TL",
-        teslimat: "Ücretsiz Teslimat",
-        bilgiNotu: "Yukarıda verilen teslimat süreleri tahmini olup mevzuattaki yasal sürelerin aşılmaması koşuluyla sapmalar yaşanabilmektedir.",
+const props = defineProps({
+  productData: {
+    type: Object,
+    default: () => ({
+      urunBilgisi: {
+        adi: "",
+        fiyat: "",
+        teslimat: "",
+        bilgiNotu: "",
         degerlendirme: {
-          yildiz: 5,
-          sayi: 1270
+          yildiz: 0,
+          sayi: 0
         }
-      })
-    },
-    urunResimleri: {
-      type: Array,
-      default: () => [
-        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd4608e05ff9a8-a491bc06.jpg",
-        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd45fceb1f3817-d211b60e.jpg",
-        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd4143792b02f7-6e9bc994.jpg",
-        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd41438ca331cb-b6c9ece6.jpg",
-        "https://cdn03.ciceksepeti.com/cicek/at5716-1/L/at5716-1-8dd41439aeb078a-3016b673.jpg"
-      ]
-    },
-    teslimatAyarlari: {
-      type: Object,
-      default: () => ({
-        placeholder: "Göndereceğiniz mahalleyi, Okul, Hastane vb. seçin",
-        hizliTeslimat: "Yarın / Ücretsiz Teslimat"
-      })
-    },
-    odemeSecenekleri: {
-      type: Object,
-      default: () => ({
-        taksit: "6 Aya Varan Taksit",
-        guvenli: "Güvenli Ödeme"
-      })
-    },
-    siparisAyarlari: {
-      type: Object,
-      default: () => ({
-        buton: "Sipariş Ver",
+      },
+      urunResimleri: [],
+      teslimatAyarlari: {
+        placeholder: "",
+        hizliTeslimat: ""
+      },
+      odemeSecenekleri: {
+        taksit: "",
+        guvenli: ""
+      },
+      siparisAyarlari: {
+        buton: "Sepete Ekle",
         yukleniyor: "İşleniyor..."
-      })
-    },
-    ozellikler: {
-      type: Object,
-      default: () => ({
+      },
+      ozellikler: {
         gorselOnay: {
-          baslik: "Görsel Onayı!",
-          aciklama: "Siparişin yola çıkmadan gör! Hazırlanan siparişinizin fotoğrafını önce siz görür ve onaylarsınız."
+          baslik: "",
+          aciklama: ""
         }
-      })
-    },
-    modalAyarlari: {
-      type: Object,
-      default: () => ({
-        baslik: "Teslimat Adresini Seçin",
-        placeholder: "Mahalle, okul, hastane vb. girin...",
+      },
+      modalAyarlari: {
+        baslik: "",
+        placeholder: "",
         iptal: "İptal",
         onayla: "Onayla"
-      })
+      }
+    }),
+    validator: (value) => {
+      return value && 
+             value.urunBilgisi && 
+             Array.isArray(value.urunResimleri)
     }
   },
-  setup(props, { emit }) {
-    // Reactive data
-    const currentImageIndex = ref(0)
-    const isFavorited = ref(false)
-    const favoriteCount = ref(27476)
-    const isOrderLoading = ref(false)
-    const selectedAddress = ref(props.teslimatAyarlari.placeholder)
-    const showLocationModal = ref(false)
-    const tempAddress = ref('')
+  initialFavoriteCount: {
+    type: Number,
+    default: 0,
+    validator: (value) => value >= 0
+  },
+  initialFavoriteState: {
+    type: Boolean,
+    default: false
+  }
+})
 
-    // Computed properties
-    const currentImage = computed(() => props.urunResimleri[currentImageIndex.value])
-    const favoriteIconClass = computed(() => 
-      isFavorited.value ? 'fas fa-heart favorite-icon active' : 'fas fa-heart favorite-icon'
-    )
+const emit = defineEmits([
+  'favorite-added',
+  'favorite-removed',
+  'product-added',
+  'location-updated',
+  'rating-clicked',
+  'payment-option-clicked',
+  'visual-confirm-clicked'
+])
 
-    // Methods
-    const changeImage = (index) => {
-      currentImageIndex.value = index
-    }
+const currentImageIndex = ref(0)
+const isFavorited = ref(props.initialFavoriteState)
+const favoriteCount = ref(props.initialFavoriteCount)
+const isOrderLoading = ref(false)
+const selectedAddress = ref('')
+const showLocationModal = ref(false)
+const tempAddress = ref('')
+const addressInput = ref(null)
 
-    const toggleFavorite = () => {
-      isFavorited.value = !isFavorited.value
-      if (isFavorited.value) {
-        favoriteCount.value++
-        emit('favorite-added')
-      } else {
-        favoriteCount.value--
-        emit('favorite-removed')
-      }
-    }
+// PROPS'LARDAN VERİ AL
+const urunBilgisi = computed(() => props.productData.urunBilgisi || {})
+const urunResimleri = computed(() => props.productData.urunResimleri || [])
+const teslimatAyarlari = computed(() => props.productData.teslimatAyarlari || {})
+const odemeSecenekleri = computed(() => props.productData.odemeSecenekleri || {})
+const siparisAyarlari = computed(() => props.productData.siparisAyarlari || {})
+const ozellikler = computed(() => props.productData.ozellikler || {})
+const modalAyarlari = computed(() => props.productData.modalAyarlari || {})
+const currentImage = computed(() => 
+  urunResimleri.value[currentImageIndex.value] || ''
+)
 
-    const addToCart = () => {
-      isOrderLoading.value = true
-      setTimeout(() => {
-        emit('product-added', props.urunBilgisi)
-        isOrderLoading.value = false
-      }, 2000)
-    }
+const favoriteIconClass = computed(() => 
+  isFavorited.value ? 
+  'fas fa-heart favorite-icon active' : 
+  'fas fa-heart favorite-icon'
+)
 
-    const openLocationModal = () => {
-      tempAddress.value = selectedAddress.value
-      showLocationModal.value = true
-    }
+const formattedFavoriteCount = computed(() => {
+  if (favoriteCount.value >= 1000) {
+    return `${(favoriteCount.value / 1000).toFixed(1)}K Kişinin Favorisi`
+  }
+  return `${favoriteCount.value} Kişinin Favorisi`
+})
 
-    const closeLocationModal = () => {
-      showLocationModal.value = false
-    }
-
-    const confirmLocation = () => {
-      if (tempAddress.value.trim()) {
-        selectedAddress.value = tempAddress.value
-        closeLocationModal()
-        emit('location-updated', tempAddress.value)
-      }
-    }
-
-    const handleRatingClick = () => {
-      emit('rating-clicked')
-    }
-
-    const handlePaymentOption = (type) => {
-      emit('payment-option-clicked', type)
-    }
-
-    const handleVisualConfirm = () => {
-      emit('visual-confirm-clicked')
-    }
-
-    // Keyboard shortcuts
-    onMounted(() => {
-      const handleKeydown = (e) => {
-        if (e.key === 'Escape' && showLocationModal.value) {
-          closeLocationModal()
-        }
-        if (e.key === ' ' && !e.target.classList.contains('order-btn')) {
-          e.preventDefault()
-          addToCart()
-        }
-        if (e.key === 'f' || e.key === 'F') {
-          e.preventDefault()
-          toggleFavorite()
-        }
-      }
-
-      document.addEventListener('keydown', handleKeydown)
+// METHODS
+const changeImage = (index) => {
+  if (index >= 0 && index < urunResimleri.value.length) {
+    currentImageIndex.value = index
+  }
+}
+const toggleFavorite = () => {
+  const oldState = isFavorited.value
+  isFavorited.value = !isFavorited.value
+  
+  if (isFavorited.value && !oldState) {
+    favoriteCount.value++
+    emit('favorite-added')
+  } else if (!isFavorited.value && oldState) {
+    favoriteCount.value = Math.max(0, favoriteCount.value - 1)
+    emit('favorite-removed')
+  }
+}
+const addToCart = async () => {
+  if (isOrderLoading.value) return
+  
+  isOrderLoading.value = true
+  try {
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    emit('product-added', {
+      ...urunBilgisi.value,
+      image: currentImage.value
     })
-
-    return {
-      currentImageIndex,
-      isFavorited,
-      favoriteCount,
-      isOrderLoading,
-      selectedAddress,
-      showLocationModal,
-      tempAddress,
-      currentImage,
-      favoriteIconClass,
-      changeImage,
-      toggleFavorite,
-      addToCart,
-      openLocationModal,
-      closeLocationModal,
-      confirmLocation,
-      handleRatingClick,
-      handlePaymentOption,
-      handleVisualConfirm
+  } catch (error) {
+    console.error('Sepete ekleme hatası:', error)
+  } finally {
+    isOrderLoading.value = false
+  }
+}
+const openLocationModal = async () => {
+  tempAddress.value = selectedAddress.value
+  showLocationModal.value = true
+  
+  await nextTick()
+  if (addressInput.value) {
+    addressInput.value.focus()
+  }
+}
+const closeLocationModal = () => {
+  showLocationModal.value = false
+  tempAddress.value = ''
+}
+const confirmLocation = () => {
+  const address = tempAddress.value.trim()
+  if (address) {
+    selectedAddress.value = address
+    emit('location-updated', address)
+    closeLocationModal()
+  }
+}
+const handleRatingClick = () => {
+  emit('rating-clicked', urunBilgisi.value.degerlendirme)
+}
+const handlePaymentOption = (type) => {
+  emit('payment-option-clicked', { 
+    type, 
+    option: odemeSecenekleri.value[type] 
+  })
+}
+const handleVisualConfirm = () => {
+  emit('visual-confirm-clicked', ozellikler.value.gorselOnay)
+}
+const handleKeydown = (e) => {
+  if (e.key === 'Escape' && showLocationModal.value) {
+    closeLocationModal()
+  }
+  
+  if (!showLocationModal.value) {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.target.classList.contains('order-btn')) {
+      e.preventDefault()
+      addToCart()
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault()
+      toggleFavorite()
     }
   }
 }
+
+onMounted(() => {
+  selectedAddress.value = teslimatAyarlari.value.placeholder || 'Teslimat adresinizi seçin'
+  document.addEventListener('keydown', handleKeydown)
+})
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeydown)
+})
+
+defineExpose({
+  changeImage,
+  toggleFavorite,
+  addToCart
+})
 </script>
 
 <style scoped>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-body {
-    background-color: #f8f9fa;
-    color: #333;
-    line-height: 1.6;
-}
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
 .product-detail {
     display: flex;
     flex-wrap: wrap;
@@ -363,12 +435,12 @@ body {
     overflow: hidden;
     cursor: pointer;
     border: 2px solid transparent;
-    transition: all 0.3s ease;
+    transition: border-color 0.2s ease;
 }
 
 .thumbnail:hover {
-    border-color: #27ae60;
-    transform: scale(1.05);
+    border-color: #ddd;
+    transform: none;
 }
 
 .thumbnail.active {
@@ -405,7 +477,6 @@ body {
     min-width: 300px;
 }
 
-/* BİRLEŞTİRİLMİŞ KART: Ürün Adı, Fiyat, Teslimat ve Değerlendirme */
 .price-rating-card {
     background: #f8f9fa;
     border-radius: 10px;
@@ -469,38 +540,23 @@ body {
     gap: 10px;
 }
 
-.stars {
-    color: #f39c12;
-    display: flex;
-    gap: 2px;
-}
-
-.stars i {
-    font-size: 16px;
-}
-
 .rating-link {
-    color: #007bff;
+    color: #000;
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
-    transition: all 0.3s ease;
-    border-bottom: 1px solid transparent;
-    padding-bottom: 1px;
+    transition: color 0.3s ease;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
 }
 
 .rating-link:hover {
-    color: #0056b3;
-    border-bottom-color: #007bff;
-    text-decoration: none;
+    color: #007bff;
+    text-decoration: underline;
 }
 
-.rating-link:active {
-    color: #004085;
-    transform: translateY(1px);
-}
-
-/* YENİ KART: Lokasyon ve Teslimat Bilgileri - GÜNCELLENDİ */
 .location-delivery-card {
     background: #f8f9fa;
     border-radius: 10px;
@@ -575,19 +631,20 @@ body {
     margin: 0;
 }
 
-.payment-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #7f8c8d;
+.payment-option-text {
+    background: none;
+    border: none;
+    color: #000;
     font-size: 14px;
     cursor: pointer;
+    padding: 0;
     transition: color 0.3s ease;
-    padding: 5px 0;
+    text-decoration: none;
 }
 
-.payment-option:hover {
-    color: #495057;
+.payment-option-text:hover {
+    color: #007bff;
+    text-decoration: underline;
 }
 
 .divider {
@@ -596,7 +653,6 @@ body {
     margin: 20px 0;
 }
 
-/* YENİ: Sipariş Butonu ve Favori Alanı */
 .order-favorite-section {
     display: flex;
     align-items: center;
@@ -647,6 +703,9 @@ body {
     font-size: 24px;
     cursor: pointer;
     transition: all 0.3s ease;
+    background: none;
+    border: none;
+    padding: 0;
 }
 
 .favorite-icon:hover {
@@ -659,11 +718,12 @@ body {
     animation: heartBeat 0.6s ease;
 }
 
-.favorite-count {
-    color: #7f8c8d;
+.favorite-count-text {
+    color: #000;
     font-size: 12px;
     text-align: center;
     font-weight: 500;
+    white-space: nowrap;
 }
 
 @keyframes heartBeat {
@@ -674,7 +734,6 @@ body {
     100% { transform: scale(1); }
 }
 
-/* YENİ: Görsel Onayı Kartı - Su Yeşili */
 .visual-confirm {
     background: #d1ecf1;
     border: 1px solid #bee5eb;
@@ -719,28 +778,6 @@ body {
     padding-top: 15px;
 }
 
-/* Loading spinner */
-.fa-spinner {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-/* Thumbnail active state animation */
-.thumbnail.active {
-    animation: pulse 0.6s ease;
-}
-
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-}
-
-/* Responsive Design */
 @media (max-width: 768px) {
     .product-detail {
         flex-direction: column;
@@ -836,7 +873,7 @@ body {
         gap: 8px;
     }
     
-    .payment-option {
+    .payment-option-text {
         font-size: 13px;
     }
     
@@ -850,7 +887,8 @@ body {
 .order-btn:focus,
 .rating-link:focus,
 .thumbnail:focus,
-.favorite-icon:focus {
+.favorite-icon:focus,
+.payment-option-text:focus {
     outline: 2px solid #007bff;
     outline-offset: 2px;
 }
@@ -859,7 +897,6 @@ body {
     border-color: #007bff;
 }
 
-/* YENİ: Adres seçimi modal için */
 .location-modal {
     display: none;
     position: fixed;

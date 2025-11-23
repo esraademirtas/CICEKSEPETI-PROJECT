@@ -1,178 +1,233 @@
 <template>
   <div class="sepetim-container">
-    <div class="page-title">Sepetim - {{ kullanici.ad || 'Misafir' }}</div>
+    <div class="page-title">Sepetim</div>
     
-    <div class="product-section">
-      <div class="product-card" v-if="isProductInCart">
-        <button class="remove-button" @click="removeFromCart" title="Sepetten Çıkar">×</button>
-        <div class="product-image-container">
-          <img v-if="urunData.resim" :src="urunData.resim" :alt="urunData.adi" class="product-image">
-          <img v-else-if="productImageUrl" :src="productImageUrl" alt="Ürün resmi" class="product-image">
+    <div class="content-wrapper">
+      <div class="product-section">
+        <div class="product-card" v-if="cartItems.length > 0">
+          <div v-for="item in cartItems" :key="item.id" class="cart-item-wrapper">
+            <button class="remove-button" @click="removeFromCart(item.id)" title="Sepetten Çıkar">×</button>
+            <div class="product-image-container">
+              <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.title" class="product-image">
+            </div>
+            <div class="product-info">
+              <div class="product-title">{{ item.title }}</div>
+              
+              <div class="delivery-info">
+                <div class="delivery-row">
+                  <span class="delivery-label">Teslimat Tarihi:</span>
+                  <span class="delivery-value">{{ item.deliveryDate }}</span>
+                </div>
+                <div class="delivery-row">
+                  <span class="delivery-label">Teslimat:</span>
+                  <span class="free-delivery">{{ item.deliveryType }}</span>
+                </div>
+                <div class="price-row">
+                  <span class="price-label">Fiyat:</span>
+                  <span class="price">{{ formatPrice(item.price) }} TL</span>
+                </div>
+                <div class="quantity-row" v-if="showQuantityControls">
+                  <span class="quantity-label">Adet:</span>
+                  <div class="quantity-controls">
+                    <button @click="decreaseQuantity(item.id)">-</button>
+                    <span>{{ item.quantity }}</span>
+                    <button @click="increaseQuantity(item.id)">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="product-info">
-          <div class="product-title">{{ urunData.adi || 'Çizgili Cam Vazoda 5 Pembe Gül ve Gardak Güller' }}</div>
+
+        <div v-else class="empty-cart">
+          <div class="empty-cart-content">
+            <i class="fas fa-shopping-cart empty-cart-icon"></i>
+            <div class="empty-cart-text">Sepetinizde ürün bulunmamaktadır.</div>
+          </div>
+        </div>
+
+        <a href="#" class="back-link">
+          <i class="fas fa-arrow-left"></i>
+          Alışverişe geri dön
+        </a>
+      </div>
+      
+      <div class="order-summary">
+        <button class="buy-button top-button" @click="buyNow" :disabled="cartItems.length === 0">
+          <i class="fas fa-lock"></i>
+          SATIN AL
+        </button>
+        
+        <div class="summary-title">Sipariş Özeti</div>
+        
+        <div class="summary-content">
+          <div class="summary-item">
+            <span class="summary-label">Ara Toplam ({{ cartItemCount }} Ürün)</span>
+            <span class="summary-value">{{ formatPrice(subtotal) }} TL</span>
+          </div>
           
-          <div class="delivery-info">
-            <div class="delivery-date">Teslimat Tarihi:</div>
-            <div>{{ urunData.teslimatTarihi || '30 Ekim, Perşembe, 09:00 - 12:00' }}</div>
-            <div class="free-delivery">Ücretsiz Teslimat</div>
-            <div class="price">{{ formatPrice(productPrice) }} TL</div>
+          <div class="coupon-section">
+            <div class="coupon-header">
+              <span class="coupon-status" v-if="discount > 0">- {{ formatPrice(discount) }} TL İndirim</span>
+            </div>
+            <div class="discount-input-group">
+              <input 
+                type="text" 
+                class="discount-input" 
+                placeholder="Kodu girin" 
+                v-model="couponCode"
+              >
+              <button class="apply-button" @click="applyCoupon">Kullan</button>
+            </div>
+          </div>
+          
+          <div class="total-section">
+            <span class="total-label">Toplam:</span>
+            <span class="total-value">{{ formatPrice(total) }} TL</span>
           </div>
         </div>
       </div>
-
-      <div v-else class="product-card">
-        <div class="product-info">
-          <div style="text-align: center; padding: 40px; color: #666;">
-            Sepetinizde ürün bulunmamaktadır.
-          </div>
-        </div>
-      </div>
-
-      <a href="#" class="back-link">Alışverişe geri dön</a>
-    </div>
-    
-    <div class="order-summary">
-      <div class="summary-title">Sipariş Özeti</div>
-      
-      <div class="summary-item-gray">
-        <span>Ara Toplam ({{ isProductInCart ? cartItemCount : 0 }} Ürün)</span>
-        <span>{{ formatPrice(subtotal) }} TL</span>
-      </div>
-      
-      <div class="discount-section">
-        <input type="text" class="discount-input" placeholder="Kupon Kodu" v-model="couponCode">
-        <button class="apply-button" @click="applyCoupon">Kullan</button>
-      </div>
-      
-      <div class="summary-item" v-if="discount > 0">
-        <span>İndirim</span>
-        <span>-{{ formatPrice(discount) }} TL</span>
-      </div>
-      
-      <div class="total">
-        <span>Toplam:</span>
-        <span>{{ formatPrice(total) }} TL</span>
-      </div>
-      
-      <button class="buy-button" @click="buyNow">Satın Al</button>
     </div>
   </div>
 </template>
 
-<script>
+<script setup>
 import { ref, computed } from 'vue'
 
-export default {
-  name: 'Sepetim',
-  props: {
-    urunData: {
-      type: Object,
-      default: () => ({
-        adi: 'Çizgili Cam Vazoda 5 Pembe Gül ve Gardak Güller',
-        fiyat: 1149.00,
-        adet: 1,
-        resim: '',
-        teslimatTarihi: '30 Ekim, Perşembe, 09:00 - 12:00'
-      })
-    },
-    kullanici: {
-      type: Object,
-      default: () => ({
-        ad: '',
-        email: ''
-      })
-    }
+const props = defineProps({
+  cartItems: {
+    type: Array,
+    default: () => []  // Boş array
   },
-  setup(props) {
-    // ARTIK VERİLERİ PROP'LARDAN ALIYORUZ - HOCANIN İSTEDİĞİ GİBİ
-    const productPrice = ref(props.urunData.fiyat)
-    const cartItemCount = ref(props.urunData.adet)
-    const productImageUrl = ref(props.urunData.resim)
-    
-    const couponCode = ref('')
-    const discount = ref(0)
-    const isProductInCart = ref(true)
-    
-    // Computed properties
-    const subtotal = computed(() => {
-      return isProductInCart.value ? productPrice.value * cartItemCount.value : 0
-    })
-    
-    const total = computed(() => {
-      return subtotal.value - discount.value
-    })
-    
-    // Methods
-    const formatPrice = (price) => {
-      return price.toFixed(2).replace('.', ',')
-    }
-    
-    const applyCoupon = () => {
-      if (couponCode.value === 'INDIRIM10') {
-        discount.value = subtotal.value * 0.1
-        alert('Kupon kodu başarıyla uygulandı!')
-      } else if (couponCode.value) {
-        alert('Geçersiz kupon kodu!')
-      }
-    }
-    
-    const buyNow = () => {
-      if (!isProductInCart.value) {
-        alert('Sepetinizde ürün bulunmamaktadır!')
-        return
-      }
-      alert('Satın alma işlemi başlatılıyor!')
-    }
-    
-    const removeFromCart = () => {
-      if (confirm('Bu ürünü sepetinizden çıkarmak istediğinizden emin misiniz?')) {
-        isProductInCart.value = false
-        alert('Ürün sepetinizden çıkarıldı!')
-      }
-    }
-    
-    return {
-      productPrice,
-      cartItemCount,
-      productImageUrl,
-      couponCode,
-      discount,
-      isProductInCart,
-      subtotal,
-      total,
-      formatPrice,
-      applyCoupon,
-      buyNow,
-      removeFromCart
-    }
+  showQuantityControls: {
+    type: Boolean,
+    default: true
+  },
+  availableCoupons: {
+    type: Array,
+    default: () => []
+  },
+  discountRate: {
+    type: Number,
+    default: 0
+  }
+})
+
+const emit = defineEmits(['update-cart', 'remove-item', 'checkout', 'apply-coupon'])
+const couponCode = ref('')
+const discount = ref(0)
+
+const cartItemCount = computed(() => {
+  return props.cartItems.reduce((total, item) => total + item.quantity, 0)
+})
+
+const subtotal = computed(() => {
+  return props.cartItems.reduce((total, item) => {
+    return total + (item.price * item.quantity)
+  }, 0)
+})
+
+const total = computed(() => {
+  return subtotal.value - discount.value
+})
+
+const formatPrice = (price) => {
+  return price.toFixed(2).replace('.', ',')
+}
+
+const applyCoupon = () => {
+  if (couponCode.value.trim() === '') {
+    alert('Lütfen bir kupon kodu girin!')
+    return
+  }
+  
+  // Business logic app.vue'ye taşınsın
+  emit('apply-coupon', {
+    code: couponCode.value,
+    subtotal: subtotal.value
+  })
+}
+
+const buyNow = () => {
+  if (props.cartItems.length === 0) {
+    alert('Sepetinizde ürün bulunmamaktadır!')
+    return
+  }
+  
+  emit('checkout', {
+    items: props.cartItems,
+    subtotal: subtotal.value,
+    discount: discount.value,
+    total: total.value,
+    couponCode: couponCode.value
+  })
+}
+
+const removeFromCart = (itemId) => {
+  if (confirm('Bu ürünü sepetinizden çıkarmak istediğinizden emin misiniz?')) {
+    emit('remove-item', itemId)
+    discount.value = 0
+    couponCode.value = ''
   }
 }
+
+const increaseQuantity = (itemId) => {
+  const item = props.cartItems.find(item => item.id === itemId)
+  if (item) {
+    emit('update-cart', {
+      itemId,
+      quantity: item.quantity + 1
+    })
+  }
+}
+
+const decreaseQuantity = (itemId) => {
+  const item = props.cartItems.find(item => item.id === itemId)
+  if (item && item.quantity > 1) {
+    emit('update-cart', {
+      itemId,
+      quantity: item.quantity - 1
+    })
+  }
+}
+
+// Discount'ı dışarıdan almak için
+const setDiscount = (amount) => {
+  discount.value = amount
+}
+
+// Dışarıya expose edelim app.vue kontrol edebilsin
+defineExpose({
+  setDiscount
+})
 </script>
 
 <style scoped>
-/* CSS KODU AYNI KALACAK */
 .sepetim-container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
-  display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: 30px;
-  align-items: start;
+  background-color: #f8f9fa;
+  min-height: 100vh;
 }
 
 .page-title {
-  grid-column: 1;
-  font-size: 18px;
-  font-weight: 400;
-  color: #333;
-  margin-bottom: 15px;
-  padding: 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e9ecef;
+}
+
+.content-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 350px;
+  gap: 25px;
+  align-items: start;
 }
 
 .product-section {
-  grid-column: 1;
   display: flex;
   flex-direction: column;
   gap: 15px;
@@ -180,9 +235,13 @@ export default {
 
 .product-card {
   background: white;
-  border-radius: 8px;
-  padding: 25px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e9ecef;
+}
+
+.cart-item-wrapper {
   display: flex;
   gap: 20px;
   position: relative;
@@ -190,205 +249,233 @@ export default {
 
 .remove-button {
   position: absolute;
-  top: 15px;
-  right: 15px;
-  background: #ff4757;
+  top: 10px;
+  right: 10px;
+  background: #dc3545;
   color: white;
   border: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.3s;
-}
-
-.remove-button:hover {
-  background: #ff3742;
-}
-
-.product-image-container {
-  position: relative;
-  flex-shrink: 0;
+  font-size: 18px;
 }
 
 .product-image {
   width: 120px;
   height: 120px;
-  border-radius: 8px;
+  border-radius: 10px;
   object-fit: cover;
-}
-
-.product-title {
-  font-size: 16px;
-  font-weight: 600;
-  text-decoration: underline;
-  margin-bottom: 15px;
-  text-align: left;
 }
 
 .product-info {
   flex: 1;
 }
 
-.delivery-info {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid #e0e0e0;
+.product-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 10px;
 }
 
-.delivery-date {
-  font-weight: 600;
+.delivery-info {
+  border-top: 1px solid #e9ecef;
+  padding-top: 12px;
+}
+
+.delivery-row, .price-row, .quantity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 8px;
 }
 
+.delivery-label, .price-label, .quantity-label {
+  font-weight: 600;
+  color: #000000;
+  min-width: 110px;
+}
+
+.delivery-value, .price-value, .quantity-value {
+  color: #000000;
+}
+
 .free-delivery {
-  color: #4caf50;
+  color: #000000;
   font-weight: 500;
-  margin: 8px 0;
 }
 
 .price {
   font-size: 20px;
-  font-weight: 600;
-  margin-top: 15px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quantity-controls button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.quantity-count {
+  color: #000000 !important;
+  font-weight: 700;
+  min-width: 30px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.empty-cart {
+  background: white;
+  border-radius: 12px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e9ecef;
+}
+
+.empty-cart-icon {
+  font-size: 48px;
+  color: #000000;
+  margin-bottom: 15px;
 }
 
 .order-summary {
   background: white;
-  border-radius: 8px;
-  padding: 25px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e9ecef;
   position: sticky;
   top: 20px;
-  grid-column: 2;
-  grid-row: 1 / span 2;
+}
+
+.buy-button {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  width: 100%;
+  margin-bottom: 15px;
 }
 
 .summary-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
-  margin-bottom: 20px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e0e0e0;
+  color: #000000;
+  margin-bottom: 15px;
   text-align: center;
+}
+
+.summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .summary-item {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 12px;
-  padding: 5px 0;
+  align-items: center;
+  color: #000000;
 }
 
-.summary-item-gray {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  padding: 12px 15px;
-  background-color: #f8f9fa;
+.coupon-section {
+  background: #f8f9fa;
   border-radius: 6px;
+  padding: 12px;
   border: 1px solid #e9ecef;
+  margin: 10px 0;
+  color: #000000;
 }
 
-.discount-section {
+.discount-input-group {
   display: flex;
-  margin: 20px 0;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .discount-input {
   flex: 1;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 4px 0 0 4px;
-  font-size: 14px;
+  padding: 8px;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
 }
 
 .apply-button {
   background: #ff9800;
   color: white;
   border: none;
-  padding: 0 20px;
-  border-radius: 0 4px 4px 0;
+  padding: 8px 12px;
+  border-radius: 4px;
   cursor: pointer;
-  font-weight: 500;
-  transition: background 0.3s;
 }
 
-.apply-button:hover {
-  background: #f57c00;
-}
-
-.total {
+.total-section {
   display: flex;
   justify-content: space-between;
-  font-size: 20px;
-  font-weight: 600;
-  padding: 15px;
-  background-color: #f8f9fa;
+  align-items: center;
+  padding: 12px;
+  background: #f8f9fa;
   border-radius: 6px;
   border: 1px solid #e9ecef;
-  margin-top: 15px;
+  margin: 10px 0;
+  color: #000000;
 }
 
-.buy-button {
-  background: #4caf50;
-  color: white;
-  border: none;
-  padding: 15px 30px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 16px;
-  width: 100%;
-  margin-top: 20px;
-  transition: background 0.3s;
-}
-
-.buy-button:hover {
-  background: #45a049;
+.total-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #000000;
 }
 
 .back-link {
-  color: #333;
-  text-decoration: none;
-  font-weight: 400;
-  display: inline-block;
-  margin-top: 15px;
-}
-
-.back-link:hover {
+  color: #000000;
   text-decoration: underline;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border: none;
+  border-radius: 0;
+  margin-top: 10px;
+  background: transparent;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
-  .sepetim-container {
+  .content-wrapper {
     grid-template-columns: 1fr;
-    gap: 20px;
   }
   
-  .order-summary {
-    position: static;
-    grid-column: 1;
-    grid-row: auto;
-  }
-  
-  .product-card {
+  .cart-item-wrapper {
     flex-direction: column;
+    text-align: center;
   }
   
   .product-image {
     width: 100%;
-    height: 200px;
+    max-width: 200px;
+    height: 150px;
   }
-  
-  .page-title {
-    grid-column: 1;
+}
+
+@media (max-width: 480px) {
+  .sepetim-container {
+    padding: 15px 10px;
   }
 }
 </style>
